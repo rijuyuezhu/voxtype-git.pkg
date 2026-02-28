@@ -1,10 +1,10 @@
 # Maintainer: Peter Jackson <pete@peteonrails.com>
-pkgname=voxtype
-pkgver=0.6.3
+pkgname=voxtype-git
+pkgver=r401.9cc71d4
 pkgrel=1
 pkgdesc="Push-to-talk voice-to-text for Linux (optimized for Wayland, works on X11)"
 arch=('x86_64' 'aarch64')
-url="https://voxtype.io"
+url="https://github.com/rijuyuezhu/voxtype"
 license=('MIT')
 depends=(
     'alsa-lib'
@@ -19,6 +19,7 @@ makedepends=(
     'pkgconf'
     'shaderc'
     'vulkan-headers'
+    'git'
 )
 optdepends=(
     'wtype: keyboard simulation for Wayland (recommended, best CJK support)'
@@ -37,12 +38,18 @@ optdepends=(
 )
 backup=('etc/voxtype/config.toml')
 install=voxtype.install
-source=("$pkgname-$pkgver.tar.gz::https://github.com/peteonrails/voxtype/archive/refs/tags/v$pkgver.tar.gz")
-# TODO: Update checksum from final release tarball before deploying to AUR
+source=("git+https://github.com/rijuyuezhu/voxtype.git#branch=main")
 sha256sums=('SKIP')
 
+pkgver() {
+    cd "$srcdir/voxtype"
+    printf "r%s.%s" \
+        "$(git rev-list --count HEAD)" \
+        "$(git rev-parse --short HEAD)"
+}
+
 prepare() {
-    cd "$pkgname-$pkgver"
+    cd "$srcdir/voxtype"
 
     # Respect XDG Base Directory Specification
     # Use existing toolchain/cache, but allow override via environment
@@ -78,7 +85,7 @@ build() {
     env | grep -i rust || true
     echo "==============================="
 
-    cd "$pkgname-$pkgver"
+    cd "$srcdir/voxtype"
     export RUSTUP_TOOLCHAIN=stable
     export CARGO_TARGET_DIR=target
 
@@ -123,7 +130,7 @@ build() {
 }
 
 check() {
-    cd "$pkgname-$pkgver"
+    cd "$srcdir/voxtype"
 
     # Respect XDG Base Directory Specification
     export CARGO_HOME="${CARGO_HOME:-$HOME/.cargo}"
@@ -134,7 +141,7 @@ check() {
 }
 
 package() {
-    cd "$pkgname-$pkgver"
+    cd "$srcdir/voxtype"
 
     # Install CPU binary to /usr/lib/voxtype/ (matches binary package layout)
     install -Dm755 "voxtype-native" "$pkgdir/usr/lib/voxtype/voxtype-native"
