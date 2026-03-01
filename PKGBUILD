@@ -1,6 +1,6 @@
 # Maintainer: Peter Jackson <pete@peteonrails.com>
 pkgname=voxtype-git
-pkgver=r401.9cc71d4
+pkgver=0
 pkgrel=1
 pkgdesc="Push-to-talk voice-to-text for Linux (optimized for Wayland, works on X11)"
 arch=('x86_64' 'aarch64')
@@ -120,7 +120,7 @@ build() {
         export ORT_STRATEGY=system
         cargo clean
         cargo build --frozen --release \
-            --features parakeet-load-dynamic,moonshine,sensevoice,paraformer,dolphin,omnilingual \
+            --features parakeet-load-dynamic,moonshine,sensevoice,paraformer,dolphin,omnilingual,gpu-vulkan \
             --config 'profile.release.lto=false' \
             --config 'profile.release.codegen-units=8'
         cp target/release/voxtype voxtype-onnx
